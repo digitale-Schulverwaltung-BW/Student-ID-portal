@@ -20,7 +20,6 @@
                     <div class="green">
                         <h1 class="{{ @valid?'green':'red' }}" style="padding-bottom: 0"><b>Nr. {{ @card_ID | esc }}</b><br /></h1>
                         <check if="{{ @valid=='true' }}">
-                            <b>Geburtsdatum:</b> {{ @birthday | esc }}<br />
                             <b>Initialen {{ @person_label | esc }}:</b> {{ @fn | esc }}.&nbsp;{{ @sn | esc }}.
                         </check>
                     </div>

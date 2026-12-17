@@ -44,8 +44,8 @@
                     </span> gemäß den Datenschutzbestimmungen
                     zustimmen. Für die Nutzung des Google Wallet
                     gelten weitere <a href="https://support.google.com/wallet/answer/12205617?hl=de">Bedingungen und Datenschutzerklärungen</a>.
-                    Informationen zur Datensicherheit sind <a href="https://www.hhs.karlsruhe.de/registrierung-digitaler-schuelerausweis/">hier
-                    zusammengestellt</a>.
+                    <?php if (!empty($privacy_url)): ?>Informationen zum Datenschutz sind <a href="<?= esc_url($privacy_url) ?>">hier
+                    zusammengestellt</a>.<?php endif; ?>
                 </div>
                 <div class="wallet-area">
                     <?php if ($apple): ?>

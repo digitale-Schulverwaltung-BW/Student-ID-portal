@@ -21,7 +21,6 @@
                     <b>Nr. <?= esc_html($card_ID) ?></b><br />
                 </h1>
                 <?php if ($valid): ?>
-                    <b>Geburtsdatum:</b> <?= esc_html($birthday) ?><br />
                     <b>Initialen <?= esc_html($person_label) ?>:</b>
                     <?= esc_html($fn) ?>.&nbsp;<?= esc_html($sn) ?>.
                 <?php endif; ?>

@@ -2,6 +2,9 @@
 
 abstract class ControllerBase {
 
+    // failed birthday entries per ID and hour before the form is blocked
+    const MAX_BDAY_ATTEMPTS = 5;
+
     private ?array $cardVars = null;
 
     // --- Abstract: environment-specific glue ---
@@ -11,7 +14,7 @@ abstract class ControllerBase {
     // POST field
     abstract protected function getPost(string $name): string;
     // Config value; keys: require_birthday, wallet_apple, wallet_google,
-    //   bday_hmac_secret, school, apple_pass_url
+    //   bday_hmac_secret, school, apple_pass_url, privacy_url
     abstract protected function getConfig(string $key): mixed;
     // Render a named template (verify, register, register-auth) with variables
     abstract protected function renderTemplate(string $name, array $vars): void;
@@ -25,6 +28,9 @@ abstract class ControllerBase {
     abstract protected function isTeacher(): bool;
     // HTTP GET for apple proxy forwarding
     abstract protected function controller_http_get(string $url): string|false;
+    // Failed birthday attempts per ID within the last hour (brute-force protection)
+    abstract protected function failedAttempts(string $id): int;
+    abstract protected function recordFailedAttempt(string $id): void;
     // Generate a CSRF token for the birthday auth form and store it for later validation
     abstract protected function generateCsrfToken(): string;
     // Validate the CSRF token from POST; must call exit_with_error() on failure
@@ -33,7 +39,10 @@ abstract class ControllerBase {
     // --- Shared helpers ---
 
     protected function getCardVars(): array {
-        if ($this->cardVars === null) $this->cardVars = $this->setCardTypeVars();
+        if ($this->cardVars === null) $this->cardVars = array_merge($this->setCardTypeVars(), [
+            // the school's own privacy notice for the digital ID (empty = no link)
+            'privacy_url' => (string)($this->getConfig('privacy_url') ?? ''),
+        ]);
         return $this->cardVars;
     }
 
@@ -96,7 +105,6 @@ abstract class ControllerBase {
             'valid'    => true,
             'card_ID'  => $stud->get_short_id(),
             'school'   => $this->getConfig('school'),
-            'birthday' => $stud->get_birthday(),
             'fn'       => $stud->get_firstname(),
             'sn'       => $stud->get_lastname(),
         ]));
@@ -130,11 +138,16 @@ abstract class ControllerBase {
         }
         if ($this->getConfig('require_birthday')) {
             $this->validateCsrfToken();
+            $id = $this->getParam('id');
+            if ($this->failedAttempts($id) >= self::MAX_BDAY_ATTEMPTS)
+                $this->exit_with_error('Zu viele Fehlversuche. Bitte versuchen Sie es in einer Stunde erneut oder wenden Sie sich an unser Sekretariat.');
             $bday = str_pad($this->getPost('day'),   2, '0', STR_PAD_LEFT) . '.' .
                     str_pad($this->getPost('month'), 2, '0', STR_PAD_LEFT) . '.' .
                     $this->getPost('year');
-            if ($stud->get_bday() !== $bday)
+            if ($stud->get_bday() !== $bday) {
+                $this->recordFailedAttempt($id);
                 $this->exit_with_error('Geburtsdatum nicht korrekt. Korrigieren Sie Ihre Eingabe oder wenden Sie sich ggf. an unser Sekretariat.');
+            }
             $bday_hash = '/' . hash_hmac('sha256', $bday, $this->getConfig('bday_hmac_secret'));
         }
         $this->renderTemplate('register', array_merge($cardVars, [

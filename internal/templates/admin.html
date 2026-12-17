@@ -20,7 +20,16 @@
             <h5 class="card-title mb-3"><i class="bi bi-arrow-clockwise"></i> Verlängern</h5>
             <div class="row g-2 mb-3">
                 <div class="col-md-6 d-grid">
+                    <form method="POST" action="{{@BASE}}/admin/cleanup">
+                <input type="hidden" name="_csrf" value="{{ @csrf }}">
+                        <button class="btn btn-outline-danger w-100" type="submit">
+                            <i class="bi bi-person-x"></i> Ausweise Ausgetretener sperren
+                        </button>
+                    </form>
+                </div>
+                <div class="col-md-6 d-grid">
                     <form method="POST" action="{{@BASE}}/admin/renew">
+                <input type="hidden" name="_csrf" value="{{ @csrf }}">
                         <button class="btn btn-outline-success w-100" type="submit">
                             <i class="bi bi-calendar-check"></i> gültige um aktuelles Schuljahr verlängern
                         </button>
@@ -30,6 +39,7 @@
 
             <!-- Einzelaktionen -->
             <form class="input-group mb-2" method="POST" action="{{@BASE}}/admin/reissue" autocomplete="off">
+                <input type="hidden" name="_csrf" value="{{ @csrf }}">
                 <input id="firstInput" type="text" class="form-control"
                     placeholder="Schüler-ID oder Kennung" name="searchID" autocomplete="off">
                 <button class="btn btn-outline-secondary" type="submit">
@@ -38,6 +48,7 @@
             </form>
 
             <form class="input-group mb-2" method="POST" action="{{@BASE}}/admin/update" autocomplete="off">
+                <input type="hidden" name="_csrf" value="{{ @csrf }}">
                 <input type="text" class="form-control"
                     placeholder="Schüler-ID oder Kennung" name="searchID" autocomplete="off">
                 <button class="btn btn-outline-secondary" type="submit">
@@ -46,6 +57,7 @@
             </form>
 
             <form class="input-group" method="POST" action="{{@BASE}}/admin/delete" autocomplete="off">
+                <input type="hidden" name="_csrf" value="{{ @csrf }}">
                 <input type="text" class="form-control border-danger bg-light"
                     placeholder="Schüler-ID oder Kennung zum Löschen" name="dsearchID" autocomplete="off">
                 <button class="btn btn-outline-danger" type="submit">

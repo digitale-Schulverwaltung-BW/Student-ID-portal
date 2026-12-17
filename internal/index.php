@@ -13,6 +13,9 @@ ini_set('zlib.output_compression', 0);
 
 $f3 = require('lib/base.php');
 
+// all routes except /admin are called by the external server only
+if (!str_contains($_SERVER['REQUEST_URI'] ?? '', '/admin')) InternalController::checkPortalKey();
+
 $f3->route('GET /verify/@id','InternalController->verify');
 $f3->route('GET /lookup/@login','InternalController->lookup');
 $f3->route('GET /register/@id','InternalController->deploy');

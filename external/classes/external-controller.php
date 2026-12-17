@@ -25,6 +25,7 @@ class ExternalController extends ControllerBase {
             'bday_hmac_secret' => BDAY_HMAC_SECRET,
             'school'           => school,
             'apple_pass_url'   => apple_pass_url,
+            'privacy_url'      => defined('PRIVACY_URL') ? PRIVACY_URL : '',
             default            => null,
         };
     }
@@ -49,7 +50,21 @@ class ExternalController extends ControllerBase {
         return str_contains($_SERVER['REQUEST_URI'], '/LID/');
     }
     protected function controller_http_get(string $url): string|false {
-        return @file_get_contents($url);
+        return @file_get_contents($url, false, CStudent::portalContext());
+    }
+
+    // failed birthday attempts are counted in small files in the system temp folder
+    private function attemptFile(string $id): string {
+        return sys_get_temp_dir() . '/sid-bday-' . hash('sha256', $id);
+    }
+    protected function failedAttempts(string $id): int {
+        $f = $this->attemptFile($id);
+        if (!is_file($f)) return 0;
+        if (filemtime($f) < time() - 3600) { @unlink($f); return 0; }
+        return (int)@file_get_contents($f);
+    }
+    protected function recordFailedAttempt(string $id): void {
+        @file_put_contents($this->attemptFile($id), (string)($this->failedAttempts($id) + 1), LOCK_EX);
     }
     protected function generateCsrfToken(): string {
         if (session_status() !== PHP_SESSION_ACTIVE) session_start();

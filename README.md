@@ -12,7 +12,7 @@ Die Schülerausweise können über eine ID, welche etwa aus dem Schulverwaltungs
 ![Registierung: 1. Abscannen QR-Code, 2. Auswahl Wallet-Typ, 3. Ausweis in Wallet](docs/Registrierung.png)
 
 ## Verifizierung
-Eine Überprüfung des Ausweises erfolgt über die Schulhomepage durch einen nachgelagerten Server, auf dem eine aktuelle Schülerliste aus dem Schulverwaltungsprogramm hinterlegt ist. Es werden hierbei keinerlei Schülerdaten über das Internet übertragen.
+Eine Überprüfung des Ausweises erfolgt über die Schulhomepage durch einen nachgelagerten Server, auf dem eine aktuelle Schülerliste aus dem Schulverwaltungsprogramm hinterlegt ist. Die Prüfseite zeigt nur Gültigkeit, Ausweisnummer und Initialen; die Schülerliste verlässt das Schulnetz nicht.
 
 ![Verifizierung: 1. Abscannen QR-Code Ausweis, 2. Bestätigungsseite auf Schul-Homepage](docs/Verifizierung.png)
 
@@ -22,7 +22,7 @@ Der Vorteil des Systems ist, dass nicht der ganze Datenbestand aller Schülerinn
 Die verify-Funktion stellt einen weiteren Vorteil für eine bessere Akzeptanz der digitalen Schülerausweise dar. Wird der Ausweis-QR-Code gescannt, so erfolgt eine Gültigkeitsprüfung auf der Schulhomepage. Diese kann (je nach Aktualität des Datenexports aus dem Schulverwaltungsprogramm) tagesaktuell erfolgen.
 
 ## Architektur
-Um möglichst keine Schülerdaten auf exponierten Servern lagern zu müssen, ist die Architektur des Registrierungssystems so aufgebaut, dass ein nachgelagerter Server die Schülerliste verwaltet und dem Frontend auf der Homepage lediglich Informationen über die Schulzugehörigkeit mitteilt. Ebenso erfolgt die Registrierung eines Wallet-Passes in WalletStudentID aus dem nachgelagerten System.
+Um möglichst keine Schülerdaten auf exponierten Servern lagern zu müssen, ist die Architektur des Registrierungssystems so aufgebaut, dass ein nachgelagerter Server die Schülerliste verwaltet und dem Frontend auf der Homepage nur Gültigkeit, Initialen und – für die Registrierung – das Geburtsdatum mitteilt. Beim Ausstellen eines Ausweises gehen Name, Geburtsdatum und Gültigkeit an den WalletStudentID-Server (bei Google Wallet zusätzlich an Google). Ebenso erfolgt die Registrierung eines Wallet-Passes in WalletStudentID aus dem nachgelagerten System.
 
 ![Systemarchitektur](docs/Architektur.svg)
 

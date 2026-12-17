@@ -36,7 +36,7 @@
                     <true>
                         <p>Mit den folgenden Links können Sie den {{ @card_type | esc }} zu einem Wallet
                         hinzufügen.<br />
-                        <div class="datenschutz">Bitte beachten Sie, dass Sie mit dem Klicken auf einen der Links den der 
+                        <div class="datenschutz">Bitte beachten Sie, dass Sie mit dem Klicken auf einen der Links der
                             Übertragung Ihrer 
                             <span class="tooltip">Daten
                                 <span class="tooltiptext">
@@ -45,8 +45,8 @@
                             </span> gemäß den Datenschutzbestimmungen
                             zustimmen. Für die Nutzung des Google Wallet
                             gelten weitere <a href="https://support.google.com/wallet/answer/12205617?hl=de">Bedingungen und Datenschutzerklärungen</a>.
-                            Informationen zur Datensicherheit sind <a href="https://www.hhs.karlsruhe.de/registrierung-digitaler-schuelerausweis/">hier
-                            zusammengestellt</a>.
+                            <check if="{{ @privacy_url }}">Informationen zum Datenschutz sind <a href="{{ @privacy_url | esc }}">hier
+                            zusammengestellt</a>.</check>
                         </div></p>
                         <div class="wallet-area">
                             <check if="{{ @apple }}"><a class="wallet-link" href="{{ @base | esc }}/apple"><img src="../templates/add-to-apple-wallet-logo.png" alt="zur Apple Wallet hinzufügen"

@@ -3,7 +3,7 @@
  * Plugin Name: Student ID Portal
  * Plugin URI:  https://github.com/joergseyfried/Student-ID-portal
  * Description: Schüler- und Lehrkraft-Nachweis Verifikation und Wallet-Registrierung
- * Version:     1.0.0
+ * Version:     1.1.0
  * Requires PHP: 8.1
  */
 
@@ -182,8 +182,10 @@ add_action('admin_init', 'sid_register_settings');
 function sid_register_settings(): void {
     $fields = [
         'sid_internal_server'   => ['Interner Server (inkl. Pfad, z. B. http://internal.local/ID)', 'url', ''],
+        'sid_portal_key'        => ['Schlüssel für den internen Server (PORTAL_KEY)', 'password', ''],
         'sid_bday_hmac_secret'  => ['HMAC-Secret (Geburtsdatum)',    'password', ''],
-        'sid_require_birthday'  => ['Geburtstag erforderlich',       'checkbox', ''],
+        'sid_require_birthday'  => ['Geburtstag erforderlich',       'checkbox', '1'],
+        'sid_privacy_url'       => ['Link Datenschutzhinweise digitaler Ausweis', 'url', ''],
         'sid_wallet_apple'      => ['Apple Wallet anbieten',         'checkbox', '1'],
         'sid_wallet_google'     => ['Google Wallet anbieten',        'checkbox', '1'],
         'sid_school'            => ['Schulname',                     'text',     ''],

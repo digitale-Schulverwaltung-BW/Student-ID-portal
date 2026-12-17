@@ -5,17 +5,31 @@ require_once('student.php');
 
 class InternalController
 {
-    // route handler for verify. Returns JSON array with student name+birthday
+    // Requests from the external server must carry the shared key if PORTAL_KEY is set.
+    // Called from index.php for all non-admin routes.
+    static function checkPortalKey(): void
+    {
+        if (!defined('PORTAL_KEY') || PORTAL_KEY === '') return;
+        $sent = $_SERVER['HTTP_X_PORTAL_KEY'] ?? '';
+        if (!hash_equals(PORTAL_KEY, $sent)) {
+            http_response_code(403);
+            exit();
+        }
+    }
+
+    // route handler for verify. Returns JSON with ID, initials and birthday.
+    // Full names stay on the internal server: the external server only displays initials.
+    // The birthday is needed by the external server to check the registration form.
     function verify($f3, $args): void
     {
         $id=(isset($args['id']))?$args['id']:"";
         $isTeacher = ($_GET['type'] ?? '') === 'teacher';
         $stud=new CStudent($id, $isTeacher);
-        if (($stud->getID() !== "")/* && (!$stud->isBlacklisted())*/){
+        if ($stud->getID() !== "" && !$stud->hasExited()){
             // valid student ID
-            $resp = array("id" => $stud->getID(), 
-                          "lastname" => $stud->getLastname(), 
-                          "firstname" => $stud->getFirstname(), 
+            $resp = array("id" => $stud->getID(),
+                          "lastname" => mb_substr($stud->getLastname(), 0, 1),
+                          "firstname" => mb_substr($stud->getFirstname(), 0, 1),
                           "birthday" => $stud->getBirthday());
         } else {
             // invalid student ID
@@ -42,8 +56,7 @@ class InternalController
             echo json_encode($data);
             return;
         }
-        if ($stud->getID()=="") return;
-        $isTeacher = ($_GET['type'] ?? '') === 'teacher';
+        if ($stud->getID()=="" || $stud->hasExited()) return;
         $pass   = new CStudentPass($stud, $isTeacher);
         $passID = $pass->getPassID();
         if (!empty($passID))

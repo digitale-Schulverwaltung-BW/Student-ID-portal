@@ -14,10 +14,17 @@ define('WALLET_USE_GOOGLE', 1);
 // internal URLs to request
 define('internal_server', '<your internal server URL>');
 
+// Shared key for requests to the internal server; same value as PORTAL_KEY in the internal config.php
+define('PORTAL_KEY', '<replace-with-random-key>');
+
+// Link to the school's privacy notice for the digital ID (shown above the wallet buttons)
+define('PRIVACY_URL', 'https://www.example.com/datenschutz-schuelerausweis/');
+
 // HMAC secret for birthday verification (use a long random string, e.g. openssl rand -hex 32)
 define('BDAY_HMAC_SECRET', '<replace-with-random-secret>');
 
-// set to false on production
+// set to false on production. The log is written to the application folder: keep it out of the web root
+// or make sure .htaccess blocks *.log
 define('logging', false);
 
 // no configuration needed below

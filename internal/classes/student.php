@@ -141,12 +141,22 @@ class CStudent extends Utility
     {
         return $this->exitDate;
     }
+    // true if the exit date (Austrittsdatum, DD.MM.YYYY) lies in the past.
+    // An unreadable date counts as "not exited" so that a typo does not lock out current students.
     public function hasExited(): bool
     {
         if (empty($this->exitDate)) return false;
-        $today=new DateTime();
-        $exitd=new DateTime($this->exitDate);
-        return $today > $exitd;
+        $exitd = DateTime::createFromFormat('!d.m.Y', $this->exitDate)
+            ?: DateTime::createFromFormat('!Y-m-d', $this->exitDate);
+        if ($exitd === false) return false;
+        $exitd->setTime(23, 59, 59);
+        return new DateTime() > $exitd;
+    }
+
+    // a card is valid if the person is in the list, has not left and is not blacklisted
+    public function isValidCard(): bool
+    {
+        return $this->ID !== "" && !$this->hasExited() && !$this->isBlacklisted();
     }
     public function reissuePass(): bool
     {

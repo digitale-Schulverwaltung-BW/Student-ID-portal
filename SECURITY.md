@@ -8,6 +8,7 @@ Dieses Dokument ergänzt die Installationsanleitung in der [README](README.md) u
 
 - [ ] HTTPS auf allen extern erreichbaren Endpunkten erzwungen
 - [ ] Backend-Server (`internal/`) nicht öffentlich erreichbar
+- [ ] `PORTAL_KEY` im Backend und im Frontend gesetzt
 - [ ] `ADMIN_CIDR` auf Intranet-Adressbereich eingeschränkt
 - [ ] `BDAY_HMAC_SECRET` gesetzt (mind. 32 zufällige Bytes)
 - [ ] `SCHOOL_HOMEPAGE` korrekt gesetzt (für CSP-Header)
@@ -33,7 +34,7 @@ define('ADMIN_BLOCK_IP', '203.0.113.5');      // IP des externen Servers eintrag
 
 Mehrere CIDRs bzw. IPs werden kommagetrennt angegeben, z. B. `'192.168.1.0/24,10.0.0.0/8'`.
 
-Wird `ADMIN_CIDR` leer gelassen, ist `/admin` von allen IP-Adressen erreichbar, die den Backend-Server erreichen können.
+Wird `ADMIN_CIDR` leer gelassen, ist `/admin` nur von `127.0.0.1` erreichbar. Aktionen sind nur per POST mit einem Token der Admin-Seite möglich (CSRF-Schutz).
 
 ### Zusätzliche Absicherung auf Webserver-Ebene
 
@@ -102,7 +103,7 @@ php_value session.cookie_samesite Lax
 
 ## Log-Dateien
 
-Die Anwendung schreibt Protokolldateien (`deploy.log`, `update.log`, `admin.log`, `api-error.log`) in das Arbeitsverzeichnis des jeweiligen Servers. Diese Dateien enthalten Student-UUIDs und Pass-IDs, aber keine personenbezogenen Daten (Namen, Geburtsdaten).
+Die Anwendung schreibt Protokolldateien (`deploy.log`, `update.log`, `admin.log`, `api-error.log`) in das Arbeitsverzeichnis des jeweiligen Servers. Sie enthalten Student-UUIDs und Pass-IDs; `api-error.log` und `deploy.log` können bei Fehlern die Antwort des Wallet-Servers enthalten. Das Frontend (`extdeploy.log`, nur bei `logging=true`) protokolliert keine Antwortinhalte mehr; die mitgelieferte `.htaccess` sperrt `*.log`. Das WordPress-Plugin protokolliert nur bei `WP_DEBUG`.
 
 Empfehlungen:
 - Log-Verzeichnis außerhalb des Document-Root ablegen, oder per Webserver-Regel vor direktem Abruf schützen
@@ -115,6 +116,7 @@ Empfehlungen:
 
 | Konfigurationswert | Mindestanforderung | Wo |
 |---|---|---|
+| `PORTAL_KEY` | 32 zufällige Bytes (Hex) | `internal/config.php`, `external/config.php` bzw. WP-Plugin-Einstellungen |
 | `BDAY_HMAC_SECRET` | 32 zufällige Bytes (Hex) | `external/config.php` und WP-Plugin-Einstellungen |
 | `WALLET_API_KEY` | vom WalletStudentID-Dienst vorgegeben | `internal/config.php` |
 

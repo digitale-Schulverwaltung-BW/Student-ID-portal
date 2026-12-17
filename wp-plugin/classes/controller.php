@@ -19,6 +19,7 @@ class WPController extends ControllerBase {
             'bday_hmac_secret' => (string) get_option('sid_bday_hmac_secret', ''),
             'school'           => (string) get_option('sid_school', ''),
             'apple_pass_url'   => rtrim(get_option('sid_internal_server', ''), '/') . '/internal/apple/',
+            'privacy_url'      => (string) get_option('sid_privacy_url', ''),
             default            => null,
         };
     }
@@ -52,8 +53,14 @@ class WPController extends ControllerBase {
     }
 
     protected function controller_http_get(string $url): string|false {
-        $result = wp_remote_get($url, ['timeout' => 30]);
+        $result = wp_remote_get($url, ['timeout' => 30, 'headers' => CStudent::portalHeaders()]);
         return is_wp_error($result) ? false : wp_remote_retrieve_body($result);
+    }
+    protected function failedAttempts(string $id): int {
+        return (int) get_transient('sid_bday_' . md5($id));
+    }
+    protected function recordFailedAttempt(string $id): void {
+        set_transient('sid_bday_' . md5($id), $this->failedAttempts($id) + 1, HOUR_IN_SECONDS);
     }
     protected function generateCsrfToken(): string {
         return wp_create_nonce('sid_bday_auth');

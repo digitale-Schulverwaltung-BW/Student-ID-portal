@@ -39,10 +39,16 @@
   define('CSV_T_EMAIL',    3);
   define('CSV_T_BIRTHDAY', 4);
 
+  // Shared key between external server and this internal server (sent as header X-Portal-Key).
+  // Strongly recommended; enter the same value on the external server (config.php or WordPress settings).
+  // Generate with: openssl rand -hex 32. Empty = no check (not recommended).
+  define('PORTAL_KEY', '');
+
   define('invalid_wait', 3); //seconds to wait after an invalid UUID request for rate limiting
 
-  // Admin access control (both are optional; leave empty to disable the respective check)
-  // ADMIN_CIDR: comma-separated IPv4 CIDRs allowed to reach /admin, e.g. '10.0.0.0/8,192.168.1.0/24'
+  // Admin access control
+  // ADMIN_CIDR: comma-separated IPv4 CIDRs allowed to reach /admin, e.g. '10.0.0.0/8,192.168.1.0/24'.
+  //             Empty = only localhost (127.0.0.1). The admin page has no login, so keep this narrow.
   // ADMIN_BLOCK_IP: comma-separated IPv4 IPs/CIDRs always denied (e.g. the external server's IP)
   define('ADMIN_CIDR', '');
   define('ADMIN_BLOCK_IP', '');
